@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: autodoc-backend
+    environment:
+      - USE_SQLITE=True
+      - OPENAI_API_KEY=
+      - EMBEDDING_MODEL=all-MiniLM-L6-v2
+      - DJANGO_SETTINGS_MODULE=config.settings
+    volumes:
+      - ./backend:/app
+      - repo_cache:/root/.autodoc
+    ports:
+      - "8000:8000"
+    depends_on: []
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_BASE=${VITE_API_BASE:-http://localhost:8000}
+    container_name: autodoc-frontend
+    environment:
+      - VITE_API_BASE=${VITE_API_BASE:-http://localhost:8000}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  repo_cache:
+
+
